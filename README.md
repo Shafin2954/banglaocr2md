@@ -89,6 +89,26 @@ docker build -t banglaocr2md .
 docker run -p 8000:8000 banglaocr2md
 ```
 
+## Apify Actor
+
+The `.actor/` folder packages the converter as an [Apify](https://apify.com) Actor.
+The Actor image installs Tesseract with the Bangla language pack, downloads each
+PDF from the input URLs (or an uploaded file), and returns one dataset item per
+PDF plus a `pdf-N.md` file in the run's key-value store.
+
+It bills per finished page with two pay-per-event events, which you define in
+the Apify Console under Monetization:
+
+| Event | When it fires |
+| --- | --- |
+| `digital-page` | A page read straight from its text layer |
+| `scanned-page` | A page rasterized and OCR'd with Tesseract |
+
+Remove the default `apify-default-dataset-item` event (or price it at zero) so
+results aren't billed twice. Run it locally with `pip install -e ".[actor]"` and
+`python -m banglaocr2md.actor`, with input in
+`storage/key_value_stores/default/INPUT.json`.
+
 ## Library usage
 
 ```python
@@ -97,6 +117,10 @@ from banglaocr2md.pipeline import ConvertOptions
 
 markdown = convert_pdf_to_markdown("input.pdf", ConvertOptions(lang="ben+eng", dpi=300))
 ```
+
+## License
+
+MIT, see `LICENSE`. All dependencies are permissively licensed (PDF rendering uses pypdfium2).
 
 ## Known limitations (v1)
 

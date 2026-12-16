@@ -1,0 +1,36 @@
+{
+  "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+  "actorSpecification": 1,
+  "name": "bangla-pdf-to-markdown",
+  "title": "Bangla PDF to Markdown (OCR + tables)",
+  "description": "Convert Bangla and mixed Bangla/English PDFs, digital or scanned, into clean Markdown with headings and tables. Born-digital pages are read from the text layer; scanned pages are OCR'd with Tesseract.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 1024,
+  "maxMemoryMbytes": 4096,
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "transformation": {
+            "fields": [
+              "url",
+              "pages",
+              "digitalPages",
+              "scannedPages",
+              "markdownFileKey",
+              "error"
+            ]
+          },
+          "display": {
+            "component": "table"
+          }
+        }
+      }
+    }
+  },
+  "inputSchema": "./input_schema.json"
+}

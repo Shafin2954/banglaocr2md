@@ -1,0 +1,64 @@
+{
+  "title": "Bangla PDF to Markdown",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "pdfUrls": {
+      "title": "PDF URLs",
+      "type": "array",
+      "description": "Direct links to the PDF files to convert. Each one gets its own Markdown output.",
+      "editor": "requestListSources",
+      "prefill": [{ "url": "https://example.com/sample-bangla.pdf" }]
+    },
+    "pdfFile": {
+      "title": "Or upload a PDF",
+      "type": "string",
+      "description": "Upload a single PDF instead of giving a URL.",
+      "editor": "fileupload"
+    },
+    "language": {
+      "title": "OCR language",
+      "type": "string",
+      "description": "Tesseract languages used on scanned pages.",
+      "editor": "select",
+      "enum": ["ben+eng", "ben", "eng"],
+      "enumTitles": ["Bangla + English", "Bangla only", "English only"],
+      "default": "ben+eng"
+    },
+    "forceOcr": {
+      "title": "OCR every page",
+      "type": "boolean",
+      "description": "Ignore the text layer and OCR every page. Useful when a PDF's embedded text is garbled (common with old Bijoy/ANSI-encoded Bangla PDFs). Every page is then billed as a scanned page.",
+      "default": false
+    },
+    "dpi": {
+      "title": "Scan resolution (DPI)",
+      "type": "integer",
+      "description": "Resolution used to rasterize scanned pages. Raise it for small or dense text; higher is slower.",
+      "minimum": 150,
+      "maximum": 600,
+      "default": 300
+    },
+    "maxPagesPerPdf": {
+      "title": "Max pages per PDF",
+      "type": "integer",
+      "description": "Stop after this many pages of each PDF. 0 means no limit.",
+      "minimum": 0,
+      "default": 0
+    },
+    "pageSeparators": {
+      "title": "Mark page boundaries",
+      "type": "boolean",
+      "description": "Insert a page-number comment and a horizontal rule between pages.",
+      "default": false
+    },
+    "minConfidence": {
+      "title": "Minimum OCR confidence",
+      "type": "integer",
+      "description": "Drop OCR words below this Tesseract confidence (0 to 100).",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 30
+    }
+  }
+}

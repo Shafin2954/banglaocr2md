@@ -11,7 +11,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import fitz
 from PIL import Image, ImageDraw, ImageFont
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -103,17 +102,7 @@ def _draw_scanned_page() -> Image.Image:
 
 
 def make_scanned_pdf(path: str) -> None:
+    # PIL writes the raster as a single flat image per page, with no text
+    # layer, which is exactly what a scanner produces.
     image = _draw_scanned_page()
-    tmp_png = str(Path(path).with_suffix(".page.png"))
-    image.save(tmp_png)
-
-    dpi = 200
-    width_pt = image.width * 72 / dpi
-    height_pt = image.height * 72 / dpi
-
-    doc = fitz.open()
-    page = doc.new_page(width=width_pt, height=height_pt)
-    page.insert_image(page.rect, filename=tmp_png)
-    doc.save(path)
-    doc.close()
-    Path(tmp_png).unlink(missing_ok=True)
+    image.save(path, "PDF", resolution=200)

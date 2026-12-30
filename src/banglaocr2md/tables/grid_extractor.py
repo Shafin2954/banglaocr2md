@@ -90,6 +90,10 @@ def detect_tables(
         if len(row_lines) < min_rows + 1 or len(col_lines) < min_cols + 1:
             continue
 
+        # Dark pixels that are not ruling lines, to spot blank cells cheaply.
+        region_gray = gray[y : y + h, x : x + w]
+        lines = cv2.dilate(cv2.bitwise_or(region_horiz, region_vert), np.ones((5, 5), np.uint8))
+        grid_ink = (region_gray < 128) & (lines == 0)
         rows: list[list[str]] = []
         for r in range(len(row_lines) - 1):
             row_cells: list[str] = []
@@ -100,6 +104,10 @@ def detect_tables(
                 cy0 = y + row_lines[r] + pad
                 cy1 = y + row_lines[r + 1] - pad
                 if cx1 <= cx0 or cy1 <= cy0:
+                    row_cells.append("")
+                    continue
+                if not grid_ink[cy0 - y : cy1 - y, cx0 - x : cx1 - x].any():
+                    # Blank cell: skip the Tesseract run (each one reloads the model).
                     row_cells.append("")
                     continue
                 cell_img = image.crop((cx0, cy0, cx1, cy1))

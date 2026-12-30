@@ -6,8 +6,8 @@
   "description": "Convert Bangla and mixed Bangla/English PDFs, digital or scanned, into clean Markdown with headings and tables. Born-digital pages are read from the text layer; scanned pages are OCR'd with Tesseract.",
   "version": "0.1",
   "buildTag": "latest",
-  "minMemoryMbytes": 1024,
-  "maxMemoryMbytes": 4096,
+  "minMemoryMbytes": 2048,
+  "maxMemoryMbytes": 8192,
   "dockerfile": "./Dockerfile",
   "storages": {
     "dataset": {
@@ -32,5 +32,6 @@
       }
     }
   },
-  "inputSchema": "./input_schema.json"
+  "inputSchema": "./input_schema.json",
+  "defaultMemoryMbytes": 4096
 }

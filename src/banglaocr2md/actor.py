@@ -14,10 +14,12 @@ from __future__ import annotations
 import asyncio
 import os
 import tempfile
+import time
 from typing import Any
 from urllib.parse import urlparse
 
 import httpx
+import pypdfium2 as pdfium
 from apify import Actor
 
 from banglaocr2md.markdown.builder import build_markdown
@@ -96,6 +98,10 @@ async def main() -> None:
             min_confidence=float(actor_input.get("minConfidence", 30)),
         )
         max_pages = int(actor_input.get("maxPagesPerPdf") or 0)
+        Actor.log.info(
+            f"{len(urls)} PDF(s) to convert; OCR language {options.lang}, {options.dpi} DPI, "
+            f"OCR every page: {options.force_ocr}"
+        )
 
         limit_reached = False
         async with httpx.AsyncClient(follow_redirects=True, timeout=120) as client:
@@ -105,15 +111,24 @@ async def main() -> None:
                 await Actor.set_status_message(f"PDF {number} of {len(urls)}: downloading")
                 with tempfile.TemporaryDirectory() as tmp:
                     path = os.path.join(tmp, "input.pdf")
+                    started = time.monotonic()
                     try:
                         await _download_pdf(client, url, path)
+                        doc = pdfium.PdfDocument(path)
+                        page_count = len(doc)
+                        doc.close()
                     except Exception as exc:  # noqa: BLE001 - report per-URL errors, keep going
                         Actor.log.warning(f"Skipping {url}: {exc}")
                         await Actor.push_data({"url": url, "error": str(exc)})
                         continue
 
+                    Actor.log.info(
+                        f"PDF {number}: downloaded {os.path.getsize(path) / 1024:.0f} KB "
+                        f"in {time.monotonic() - started:.1f}s, {page_count} page(s)"
+                    )
                     pages: list[Page] = []
                     error: str | None = None
+                    page_started = time.monotonic()
                     generator = iter_pages(path, options)
                     try:
                         while True:
@@ -121,6 +136,12 @@ async def main() -> None:
                             if page is None:
                                 break
                             pages.append(page)
+                            kind = "text layer" if page.is_digital else "OCR"
+                            Actor.log.info(
+                                f"PDF {number}: page {len(pages)} of {page_count} done ({kind}) "
+                                f"in {time.monotonic() - page_started:.1f}s"
+                            )
+                            page_started = time.monotonic()
                             await Actor.set_status_message(
                                 f"PDF {number} of {len(urls)}: page {len(pages)} done"
                             )

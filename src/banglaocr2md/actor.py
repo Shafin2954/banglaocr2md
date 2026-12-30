@@ -15,6 +15,7 @@ import asyncio
 import os
 import tempfile
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 from apify import Actor
@@ -40,9 +41,33 @@ def _collect_urls(actor_input: dict[str, Any]) -> list[str]:
     return urls
 
 
+def _apify_hosts() -> set[str]:
+    """Hosts of the Apify API, where uploaded files live in private storage."""
+    hosts = {"api.apify.com"}
+    for var in ("APIFY_API_BASE_URL", "APIFY_API_PUBLIC_BASE_URL"):
+        host = urlparse(os.environ.get(var, "")).hostname
+        if host:
+            hosts.add(host)
+    return hosts
+
+
+def _auth_headers(url: str) -> dict[str, str]:
+    """Send the run's own token, but only to the Apify API.
+
+    A file uploaded through the input form is stored in a private key-value
+    store, so downloading it without the token gives 403 Forbidden. The token
+    never goes to any other host; httpx also drops it on a redirect to another
+    host.
+    """
+    token = os.environ.get("APIFY_TOKEN")
+    if token and urlparse(url).hostname in _apify_hosts():
+        return {"Authorization": f"Bearer {token}"}
+    return {}
+
+
 async def _download_pdf(client: httpx.AsyncClient, url: str, dest: str) -> None:
     size = 0
-    async with client.stream("GET", url) as response:
+    async with client.stream("GET", url, headers=_auth_headers(url)) as response:
         response.raise_for_status()
         with open(dest, "wb") as f:
             async for chunk in response.aiter_bytes():

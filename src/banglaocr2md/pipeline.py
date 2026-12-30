@@ -30,7 +30,7 @@ def iter_pages(path: str, options: ConvertOptions | None = None) -> Iterator[Pag
     early. Closing the generator early releases the open PDF handles.
     """
     options = options or ConvertOptions()
-    pdf_doc, loaded_pages = load_pdf(path, force_ocr=options.force_ocr)
+    pdf_doc, loaded_pages = load_pdf(path, force_ocr=options.force_ocr, lang=options.lang)
     try:
         needs_plumber = any(p.is_digital for p in loaded_pages)
         plumber_doc = pdfplumber.open(path) if needs_plumber else None

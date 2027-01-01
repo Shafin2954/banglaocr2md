@@ -8,7 +8,7 @@
       "type": "array",
       "description": "Direct links to the PDF files to convert. Each one gets its own Markdown output.",
       "editor": "requestListSources",
-      "prefill": [{ "url": "https://example.com/sample-bangla.pdf" }]
+      "prefill": [{ "url": "https://raw.githubusercontent.com/Shafin2954/banglaocr2md/apify-actor/samples/sample-bangla-scan.pdf" }]
     },
     "pdfFile": {
       "title": "Or upload a PDF",

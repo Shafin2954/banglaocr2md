@@ -33,5 +33,6 @@
     }
   },
   "inputSchema": "./input_schema.json",
-  "defaultMemoryMbytes": 4096
+  "defaultMemoryMbytes": 4096,
+  "readme": "./README.md"
 }
